@@ -3,43 +3,64 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puntos NBA</title>
 <style>
-body{margin:0 auto;max-width:640px;padding:14px;background:#10131c;color:#eee;font:16px system-ui}
-select,button{font:inherit;padding:8px;border-radius:10px;background:#1a1f2c;color:#eee;border:1px solid #3a4258;margin:3px 0}
-#g{display:flex;gap:3px;height:260px;overflow-x:auto;align-items:flex-end;position:relative;padding-bottom:30px}
-.c{flex:1 0 26px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
-.c i{font:10px system-ui;text-align:center;color:#000;border-radius:3px 3px 0 0}
-.c em{position:absolute;top:100%;width:100%;text-align:center;font:9px system-ui}
-h2{text-align:center}
+body{margin:0 auto;max-width:640px;padding:14px;background:#0b0b0c;color:#eee;font:16px system-ui}
+select,button{font:inherit;padding:8px 12px;border-radius:12px;background:#1b1b1e;color:#eee;border:1px solid #38383d;margin:3px 0}
+#cab{display:flex;gap:12px;align-items:center;margin:12px 0}
+#esc{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}
+#nums{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
+b{font-size:1.4rem}small{color:#999}
+#scroll{overflow-x:auto;padding-bottom:4px}
+#g{display:flex;gap:3px;height:260px;position:relative;margin-bottom:32px;min-width:100%;width:max-content}
+.c{flex:1 0 24px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.c i{font:600 10px system-ui;text-align:center;color:#000;border-radius:3px 3px 0 0}
+.c em{position:absolute;top:100%;width:100%;text-align:center;font:9px system-ui;color:#999}
+#linea{position:absolute;left:0;right:0;border-top:2px solid #ddd}
 </style></head><body>
-<h1>Puntos NBA</h1>
 <select id="eq"></select>
-<select id="f"><option value="0">Todos</option><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="L">Local</option><option value="V">Visitante</option></select>
+<div id="cab"><div id="esc"></div><div><b id="nom"></b><br><small id="prox"></small></div></div>
+<select id="m"><option value="a">Anotados</option><option value="b">Recibidos</option><option value="t">Total del partido</option></select>
+<select id="f"><option value="0">Temporada</option><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="L">Local</option><option value="V">Visitante</option></select>
 <select id="riv"></select>
-<div>Línea <input id="lin" type="number" step="0.5" value="104.5" style="width:80px;font:inherit">
-<select id="ou"><option>Más</option><option>Menos</option></select></div>
-<h2 id="res">Cargando…</h2>
-<div id="g"></div>
+<div id="nums"><div><button id="menos">−</button> <b id="lin"></b> <button id="mas">+</button></div>
+<button id="ou">Más</button><div><b id="pct">…</b><br><small id="frac"></small></div><div><b id="prom"></b><br><small>promedio</small></div></div>
+<div id="scroll"><div id="g"></div></div>
 <script>
 const $=i=>document.getElementById(i);
-let D;
-function opciones(s,lista){s.innerHTML=lista.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}
-function rivales(){opciones($("riv"),[["","Todos los rivales"],...[...new Set(D[$("eq").value].map(p=>p.r))].sort().map(r=>[r,"vs "+r])])}
+const C={ATL:"#c8102e",BOS:"#007a33",BKN:"#444444",CHA:"#00788c",CHI:"#ce1141",CLE:"#860038",DAL:"#00538c",DEN:"#1d428a",DET:"#c8102e",GSW:"#1d428a",HOU:"#ce1141",IND:"#002d62",LAC:"#c8102e",LAL:"#552583",MEM:"#5d76a9",MIA:"#98002e",MIL:"#00471b",MIN:"#236192",NOP:"#0c2340",NYK:"#006bb6",OKC:"#007ac1",ORL:"#0077c0",PHI:"#006bb6",PHX:"#1d1160",POR:"#c8102e",SAC:"#5a2d81",SAS:"#555555",TOR:"#ce1141",UTA:"#3e2680",WAS:"#002b5c"};
+const N="Atlanta Hawks:ATL,Boston Celtics:BOS,Brooklyn Nets:BKN,Charlotte Hornets:CHA,Chicago Bulls:CHI,Cleveland Cavaliers:CLE,Dallas Mavericks:DAL,Denver Nuggets:DEN,Detroit Pistons:DET,Golden State Warriors:GSW,Houston Rockets:HOU,Indiana Pacers:IND,LA Clippers:LAC,Los Angeles Clippers:LAC,Los Angeles Lakers:LAL,Memphis Grizzlies:MEM,Miami Heat:MIA,Milwaukee Bucks:MIL,Minnesota Timberwolves:MIN,New Orleans Pelicans:NOP,New York Knicks:NYK,Oklahoma City Thunder:OKC,Orlando Magic:ORL,Philadelphia 76ers:PHI,Phoenix Suns:PHX,Portland Trail Blazers:POR,Sacramento Kings:SAC,San Antonio Spurs:SAS,Toronto Raptors:TOR,Utah Jazz:UTA,Washington Wizards:WAS";
+const S=Object.fromEntries(N.split(",").map(x=>x.split(":")));
+let D,P={},L=104.5,mas=true;
+const fecha=d=>d.slice(8)+"/"+d.slice(5,7);
+function opciones(s,l){s.innerHTML=l.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}
+function equipo(){
+  const e=$("eq").value,x=P[e];
+  $("nom").textContent=e;$("esc").textContent=S[e]||"";$("esc").style.background=C[S[e]]||"#444";
+  $("prox").textContent=x?`Próximo: ${x.l?"vs":"en"} ${x.r}, ${fecha(x.d)}`:"Sin próximo partido cargado";
+  opciones($("riv"),[["","Todos los rivales"],...[...new Set(D[e].map(p=>p.r))].sort().map(r=>[r,"vs "+r])]);
+  pinta();
+}
 function pinta(){
-  let p=D[$("eq").value],f=$("f").value,r=$("riv").value;
+  const m=$("m").value,f=$("f").value,r=$("riv").value;
+  let p=D[$("eq").value];
   if(r)p=p.filter(x=>x.r===r);
   if(f==="L")p=p.filter(x=>x.l);else if(f==="V")p=p.filter(x=>!x.l);else if(+f)p=p.slice(-f);
-  if(!p.length){$("res").textContent="Sin partidos";$("g").innerHTML="";return}
-  const L=+$("lin").value,ok=x=>$("ou").value==="Más"?x.a>L:x.a<L;
-  const n=p.filter(ok).length,prom=p.reduce((s,x)=>s+x.a,0)/p.length,max=Math.max(...p.map(x=>x.a));
-  $("res").textContent=`${Math.round(100*n/p.length)}% (${n}/${p.length}) · Promedio ${prom.toFixed(1)}`;
-  $("g").innerHTML=p.map(x=>`<div class="c"><i style="height:${100*x.a/max}%;background:${ok(x)?"#4cc38a":"#ee6b66"}">${x.a}</i><em>${x.r}<br>${x.d.slice(8)}/${x.d.slice(5,7)}</em></div>`).join("");
+  $("lin").textContent=L;$("ou").textContent=mas?"Más":"Menos";
+  if(!p.length){$("pct").textContent=$("prom").textContent="–";$("frac").textContent="sin partidos";$("g").innerHTML="";return}
+  const v=p.map(x=>m==="t"?x.a+x.b:x[m]),ok=n=>mas?n>L:n<L,n=v.filter(ok).length,max=Math.max(...v,L);
+  $("pct").textContent=Math.round(100*n/v.length)+"%";$("frac").textContent=n+"/"+v.length;
+  $("prom").textContent=(v.reduce((s,x)=>s+x,0)/v.length).toFixed(1);
+  $("g").innerHTML=p.map((x,i)=>`<div class="c"><i style="height:${100*v[i]/max}%;background:${ok(v[i])?"#4cc38a":"#ee6b66"}">${v[i]}</i><em>${x.r}<br>${fecha(x.d)}</em></div>`).join("")+`<div id="linea" style="bottom:${100*L/max}%"></div>`;
+  $("scroll").scrollLeft=99999;
 }
-fetch("https://raw.githubusercontent.com/lauusanchez91/Puntos-NBA/main/datos.json")
-.then(r=>r.json()).then(d=>{
-  D=d;
+const base="https://raw.githubusercontent.com/lauusanchez91/Puntos-NBA/main/";
+Promise.all([fetch(base+"datos.json").then(r=>r.json()),fetch(base+"proximos.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,p])=>{
+  D=d;P=p;
   opciones($("eq"),Object.keys(D).sort().map(e=>[e,e]));
-  $("eq").value="Atlanta Hawks";rivales();pinta();
-  $("eq").onchange=()=>{rivales();pinta()};
-  ["f","riv","lin","ou"].forEach(i=>$(i).oninput=pinta);
-}).catch(()=>$("res").textContent="No se pudieron cargar los datos");
+  if(D["Atlanta Hawks"])$("eq").value="Atlanta Hawks";
+  equipo();
+  $("eq").onchange=equipo;$("f").onchange=$("riv").onchange=pinta;
+  $("m").onchange=()=>{L=$("m").value==="t"?220.5:104.5;pinta()};
+  $("menos").onclick=()=>{L--;pinta()};$("mas").onclick=()=>{L++;pinta()};
+  $("ou").onclick=()=>{mas=!mas;pinta()};
+}).catch(()=>$("nom").textContent="No se pudieron cargar los datos");
 </script></body></html>
