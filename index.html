@@ -90,4 +90,12 @@ function rival(){
 }
 new MutationObserver(rival).observe($("g"),{childList:true});
 $("rvn").onchange=$("rvl").onchange=rival;
+</script>
+<script>
+const C2={ATL:"#fdb927",BOS:"#ffffff",BKN:"#ffffff",CHA:"#a78bda",CHI:"#ffffff",CLE:"#fdbb30",DAL:"#b8c4ca",DEN:"#fec524",DET:"#4a8fe7",GSW:"#ffc72c",HOU:"#ffffff",IND:"#fdbb30",LAC:"#ffffff",LAL:"#fdb927",MEM:"#f5f5f5",MIA:"#f9a01b",MIL:"#eee1c6",MIN:"#9ea2a2",NOP:"#c8a96a",NYK:"#f58426",OKC:"#ef6c32",ORL:"#ffffff",PHI:"#ffffff",PHX:"#f7983f",POR:"#ffffff",SAC:"#c4ced4",SAS:"#c4ced4",TOR:"#ffffff",UTA:"#ffd44d",WAS:"#ffffff"};
+new MutationObserver(()=>{
+  const s=S[$("eq").value],e=$("esc");
+  e.style.background="none";e.style.borderRadius="0";e.style.width=e.style.height="76px";
+  e.innerHTML=`<svg viewBox="0 0 100 100" width="76" height="76"><path d="M25 6H38Q50 30 62 6H75Q73 32 88 42V94H12V42Q27 32 25 6Z" fill="${C[s]||"#444"}" stroke="${C2[s]||"#fff"}" stroke-width="5" stroke-linejoin="round"/><text x="50" y="70" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">${s||""}</text></svg>`;
+}).observe($("nom"),{childList:true});
 </script></body></html>
