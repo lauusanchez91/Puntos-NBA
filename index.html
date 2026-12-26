@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puntos NBA</title>
+<style>
+body{margin:0 auto;max-width:640px;padding:14px;background:#10131c;color:#eee;font:16px system-ui}
+select,button{font:inherit;padding:8px;border-radius:10px;background:#1a1f2c;color:#eee;border:1px solid #3a4258;margin:3px 0}
+#g{display:flex;gap:3px;height:260px;overflow-x:auto;align-items:flex-end;position:relative;padding-bottom:30px}
+.c{flex:1 0 26px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.c i{font:10px system-ui;text-align:center;color:#000;border-radius:3px 3px 0 0}
+.c em{position:absolute;top:100%;width:100%;text-align:center;font:9px system-ui}
+h2{text-align:center}
+</style></head><body>
+<h1>Puntos NBA</h1>
+<select id="eq"></select>
+<select id="f"><option value="0">Todos</option><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="L">Local</option><option value="V">Visitante</option></select>
+<select id="riv"></select>
+<div>Línea <input id="lin" type="number" step="0.5" value="104.5" style="width:80px;font:inherit">
+<select id="ou"><option>Más</option><option>Menos</option></select></div>
+<h2 id="res">Cargando…</h2>
+<div id="g"></div>
+<script>
+const $=i=>document.getElementById(i);
+let D;
+function opciones(s,lista){s.innerHTML=lista.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}
+function rivales(){opciones($("riv"),[["","Todos los rivales"],...[...new Set(D[$("eq").value].map(p=>p.r))].sort().map(r=>[r,"vs "+r])])}
+function pinta(){
+  let p=D[$("eq").value],f=$("f").value,r=$("riv").value;
+  if(r)p=p.filter(x=>x.r===r);
+  if(f==="L")p=p.filter(x=>x.l);else if(f==="V")p=p.filter(x=>!x.l);else if(+f)p=p.slice(-f);
+  if(!p.length){$("res").textContent="Sin partidos";$("g").innerHTML="";return}
+  const L=+$("lin").value,ok=x=>$("ou").value==="Más"?x.a>L:x.a<L;
+  const n=p.filter(ok).length,prom=p.reduce((s,x)=>s+x.a,0)/p.length,max=Math.max(...p.map(x=>x.a));
+  $("res").textContent=`${Math.round(100*n/p.length)}% (${n}/${p.length}) · Promedio ${prom.toFixed(1)}`;
+  $("g").innerHTML=p.map(x=>`<div class="c"><i style="height:${100*x.a/max}%;background:${ok(x)?"#4cc38a":"#ee6b66"}">${x.a}</i><em>${x.r}<br>${x.d.slice(8)}/${x.d.slice(5,7)}</em></div>`).join("");
+}
+fetch("https://raw.githubusercontent.com/lauusanchez91/Puntos-NBA/main/datos.json")
+.then(r=>r.json()).then(d=>{
+  D=d;
+  opciones($("eq"),Object.keys(D).sort().map(e=>[e,e]));
+  $("eq").value="Atlanta Hawks";rivales();pinta();
+  $("eq").onchange=()=>{rivales();pinta()};
+  ["f","riv","lin","ou"].forEach(i=>$(i).oninput=pinta);
+}).catch(()=>$("res").textContent="No se pudieron cargar los datos");
+</script></body></html>
