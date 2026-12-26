@@ -63,4 +63,31 @@ Promise.all([fetch(base+"datos.json").then(r=>r.json()),fetch(base+"proximos.jso
   $("menos").onclick=()=>{L--;pinta()};$("mas").onclick=()=>{L++;pinta()};
   $("ou").onclick=()=>{mas=!mas;pinta()};
 }).catch(()=>$("nom").textContent="No se pudieron cargar los datos");
+</script>
+<div style="margin-top:24px;border-top:1px solid #38383d">
+<h3 id="rvt">Rival</h3>
+<select id="rvn"><option value="10">Últimos 10</option><option value="5">Últimos 5</option><option value="20">Últimos 20</option><option value="0">Temporada</option></select>
+<select id="rvl"><option value="">Local y visitante</option><option value="L">De local</option><option value="V">De visitante</option></select>
+<p id="rvr"></p>
+<div style="overflow-x:auto"><div id="rvg" style="display:flex;gap:4px;height:200px;position:relative;margin:18px 0 32px;min-width:100%;width:max-content"></div></div>
+</div>
+<script>
+let ultimo;
+function rival(){
+  const e=$("eq").value,x=P[e];
+  const nombre=x&&Object.keys(D).find(n=>S[n]===x.r);
+  if(!nombre){$("rvt").textContent="Rival: sin próximo partido";$("rvr").textContent="";$("rvg").innerHTML="";return}
+  if(ultimo!==e){ultimo=e;$("rvl").value=x.l?"V":"L"}
+  let p=D[nombre];
+  const lugar=$("rvl").value,num=+$("rvn").value;
+  if(lugar)p=p.filter(y=>lugar==="L"?y.l:!y.l);
+  if(num)p=p.slice(-num);
+  $("rvt").textContent="Puntos cedidos por "+nombre;
+  if(!p.length){$("rvr").textContent="Sin partidos";$("rvg").innerHTML="";return}
+  const ok=v=>mas?v>L:v<L,n=p.filter(y=>ok(y.b)).length,max=Math.max(...p.map(y=>y.b),L);
+  $("rvr").textContent=`Promedio ${(p.reduce((s,y)=>s+y.b,0)/p.length).toFixed(1)} · ${mas?"Más":"Menos"} de ${L}: ${Math.round(100*n/p.length)}% (${n}/${p.length})`;
+  $("rvg").innerHTML=p.map(y=>`<div class="c"><i style="height:${100*y.b/max}%;background:${ok(y.b)?"#4cc38a":"#ee6b66"}">${y.b}</i><em>${y.r}<br>${fecha(y.d)}</em></div>`).join("")+`<div style="position:absolute;left:0;right:0;bottom:${100*L/max}%;border-top:2px solid #ddd"></div>`;
+}
+new MutationObserver(rival).observe($("g"),{childList:true});
+$("rvn").onchange=$("rvl").onchange=rival;
 </script></body></html>
