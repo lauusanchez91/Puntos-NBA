@@ -98,4 +98,41 @@ new MutationObserver(()=>{
   e.style.background="none";e.style.borderRadius="0";e.style.width=e.style.height="76px";
   e.innerHTML=`<svg viewBox="0 0 100 100" width="76" height="76"><path d="M25 6H38Q50 30 62 6H75Q73 32 88 42V94H12V42Q27 32 25 6Z" fill="${C[s]||"#444"}" stroke="${C2[s]||"#fff"}" stroke-width="5" stroke-linejoin="round"/><text x="50" y="70" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">${s||""}</text></svg>`;
 }).observe($("nom"),{childList:true});
+</script>
+<script>
+const jor=document.createElement("div"),bot=document.createElement("div");
+jor.style.cssText=bot.style.cssText="display:flex;gap:6px;overflow-x:auto;margin:8px 0;white-space:nowrap";
+$("eq").before(jor);
+$("nums").before(bot);
+function jornada(){
+  const fechas=Object.values(P).map(x=>x.d).sort();
+  if(!fechas.length){jor.textContent="";return}
+  const dia=fechas[0];
+  jor.innerHTML=`<small style="align-self:center">Partidos ${fecha(dia)}</small>`;
+  Object.entries(P).filter(([n,x])=>x.d===dia&&x.l&&D[n]).forEach(([n,x])=>{
+    const b=document.createElement("button");
+    b.textContent=x.r+" @ "+S[n];
+    b.onclick=()=>{$("eq").value=n;equipo()};
+    jor.append(b);
+  });
+}
+function botones(){
+  const e=$("eq").value,m=$("m").value,riv=P[e]?P[e].r:"";
+  const todos=D[e],h2h=todos.filter(x=>x.r===riv);
+  bot.innerHTML="";
+  [["Temp.","0",todos,""],["H2H","0",h2h,riv],["L5","5",todos.slice(-5),""],["L10","10",todos.slice(-10),""],["L20","20",todos.slice(-20),""]].forEach(([nombre,f,p,r])=>{
+    const v=p.map(x=>m==="t"?x.a+x.b:x[m]);
+    const b=document.createElement("button");
+    const pct=v.length?Math.round(100*v.filter(n=>mas?n>L:n<L).length/v.length)+"%":"–";
+    const prom=v.length?(v.reduce((s,n)=>s+n,0)/v.length).toFixed(1):"–";
+    b.innerHTML=`${nombre}<br><strong style="color:${parseInt(pct)>=50?"#4cc38a":"#ee6b66"}">${pct}</strong><br><small>${prom}</small>`;
+    b.style.flex="1";
+    if($("f").value===f&&$("riv").value===r)b.style.borderColor="#fff";
+    b.disabled=!v.length;
+    b.onclick=()=>{$("f").value=f;$("riv").value=r;pinta()};
+    bot.append(b);
+  });
+}
+new MutationObserver(jornada).observe($("nom"),{childList:true});
+new MutationObserver(botones).observe($("g"),{childList:true});
 </script></body></html>
