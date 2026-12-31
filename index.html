@@ -229,4 +229,23 @@ function comparar(){
 $("cn").onchange=comparar;
 new MutationObserver(comparar).observe($("nom"),{childList:true});
 comparar();
+</script>
+<script>
+let listo=false;
+new MutationObserver(()=>{
+  if(listo)return;
+  listo=true;
+  let c;
+  try{c=JSON.parse(localStorage.getItem("config"))}catch(e){}
+  if(!c||!D[c.eq])return;
+  $("eq").value=c.eq;$("m").value=c.m;$("f").value=c.f;lug.value=c.lug;
+  L=c.L;mas=c.mas;
+  equipo();
+}).observe($("nom"),{childList:true});
+new MutationObserver(()=>{
+  if(!listo)return;
+  try{
+    localStorage.setItem("config",JSON.stringify({eq:$("eq").value,m:$("m").value,f:$("f").value,lug:lug.value,L,mas}));
+  }catch(e){}
+}).observe($("g"),{childList:true});
 </script></body></html>
