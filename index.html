@@ -248,4 +248,24 @@ new MutationObserver(()=>{
     localStorage.setItem("config",JSON.stringify({eq:$("eq").value,m:$("m").value,f:$("f").value,lug:lug.value,L,mas}));
   }catch(e){}
 }).observe($("g"),{childList:true});
+</script>
+<style>
+#prox{display:none}
+#cab #esc{width:60px!important}
+#ir{margin-left:auto;text-align:right;flex:none;background:none;border:0;padding:0;line-height:1.5}
+</style>
+<script>
+const ir=document.createElement("button");
+ir.id="ir";
+$("cab").append(ir);
+function proximo(){
+  const x=P[$("eq").value];
+  const r=x&&Object.keys(D).find(n=>S[n]===x.r);
+  ir.style.display=r?"":"none";
+  if(!r)return;
+  ir.innerHTML=`<small>PRÓXIMO ⇆</small><br><strong>${x.r}</strong><br><small>${fecha(x.d)} · ${x.l?"LOCAL":"VISITA"}</small>`;
+  ir.onclick=()=>{$("eq").value=r;equipo()};
+}
+new MutationObserver(proximo).observe($("nom"),{childList:true});
+if(D)proximo();
 </script></body></html>
