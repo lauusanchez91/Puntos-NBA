@@ -184,4 +184,49 @@ new MutationObserver(lugar).observe($("nom"),{childList:true});
 </script>
 <style>
 #riv{display:none}
-</style></body></html>
+</style>
+<style>
+#tabs{display:flex;gap:8px;margin:8px 0}
+#tabs button{flex:1}
+#tabs button.on{background:#eee;color:#000}
+body.comp>*:not(#tabs):not(#jor):not(#eq):not(#comp){display:none!important}
+#comp{display:none}
+body.comp #comp{display:block}
+#comp table{width:100%;border-collapse:collapse;text-align:center;margin-top:12px}
+#comp td,#comp th{padding:14px 4px;border-bottom:1px solid #333}
+</style>
+<script>
+jor.id="jor";
+const tabs=document.createElement("div"),comp=document.createElement("div");
+tabs.id="tabs";comp.id="comp";
+tabs.innerHTML='<button class="on">Equipo</button><button>Comparar</button>';
+$("eq").before(tabs);
+$("eq").after(comp);
+comp.innerHTML='<select id="cn"><option value="0">Temporada</option><option value="5">Últimos 5</option><option value="10">Últimos 10</option></select><div id="ct"></div>';
+[...tabs.children].forEach((b,i,l)=>b.onclick=()=>{
+  l.forEach(t=>t.classList.toggle("on",t===b));
+  document.body.classList.toggle("comp",i===1);
+  comparar();
+});
+function comparar(){
+  if(!D)return;
+  const base=TODOS||D,e=$("eq").value,x=P[e],ct=$("ct");
+  const r=x&&Object.keys(base).find(n=>S[n]===x.r);
+  if(!r){ct.textContent="Sin próximo partido cargado";return}
+  const n=+$("cn").value;
+  const datos=[e,r].map(t=>{
+    const p=n?base[t].slice(-n):base[t];
+    const media=f=>p.reduce((s,y)=>s+f(y),0)/p.length;
+    return [media(y=>y.a),media(y=>y.b),media(y=>y.a+y.b)];
+  });
+  const color=(a,b)=>a>b?"color:#4cc38a;font-weight:800":"";
+  ct.innerHTML=`<table><tr><th>Promedio</th><th>${S[e]}</th><th>${S[r]}</th></tr>`+
+    ["Anota","Recibe","Total en sus partidos"].map((t,i)=>{
+      const a=datos[0][i],b=datos[1][i];
+      return `<tr><td>${t}</td><td style="${color(a,b)}">${a.toFixed(1)}</td><td style="${color(b,a)}">${b.toFixed(1)}</td></tr>`;
+    }).join("")+"</table>";
+}
+$("cn").onchange=comparar;
+new MutationObserver(comparar).observe($("nom"),{childList:true});
+comparar();
+</script></body></html>
