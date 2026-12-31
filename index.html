@@ -164,4 +164,21 @@ pinta&&D&&equipo();
 </script>
 <style>
 #g .c,#rvg .c{flex:1 0 auto!important;width:26px}
-</style></body></html>
+</style>
+<script>
+const lug=document.createElement("select");
+lug.innerHTML='<option value="">Temporada</option><option value="L">Local</option><option value="V">Visitante</option>';
+$("f").style.display="none";
+$("f").after(lug);
+let TODOS;
+function lugar(){
+  if(!D)return;
+  TODOS=TODOS||D;
+  const e=$("eq").value,v=lug.value;
+  D={...TODOS};
+  if(v)D[e]=TODOS[e].filter(x=>v==="L"?x.l:!x.l);
+  pinta();
+}
+lug.onchange=lugar;
+new MutationObserver(lugar).observe($("nom"),{childList:true});
+</script></body></html>
