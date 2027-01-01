@@ -304,4 +304,31 @@ function soltar(){
 }
 window.addEventListener("pointerup",soltar);
 window.addEventListener("pointercancel",soltar);
+</script>
+<style>
+#fondo{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:flex-end}
+#ficha{width:100%;max-width:640px;margin:auto auto 0;background:#1c1c1e;border-radius:24px 24px 0 0;padding:20px 18px 40px;text-align:center}
+#ficha h2{margin:0 0 6px}
+#ficha div{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #333}
+</style>
+<script>
+const fondo=document.createElement("div");
+fondo.id="fondo";
+fondo.innerHTML='<div id="ficha"></div>';
+document.body.append(fondo);
+fondo.onclick=e=>{if(e.target===fondo||e.target.tagName==="BUTTON")fondo.style.display="none"};
+document.addEventListener("click",e=>{
+  const c=e.target.closest("#g .c, #rvg .c");
+  if(!c)return;
+  const base=TODOS||D;
+  let eq=$("eq").value;
+  if(c.parentElement.id==="rvg")eq=Object.keys(base).find(n=>S[n]===P[eq].r);
+  const em=c.querySelector("em");
+  const x=base[eq].find(y=>y.r===em.firstChild.textContent&&fecha(y.d)===em.lastChild.textContent);
+  if(!x)return;
+  const gano=x.a>x.b;
+  const filas=[["Puntos anotados",x.a],["Puntos recibidos",x.b],["Total del partido",x.a+x.b],["Diferencia",(gano?"+":"")+(x.a-x.b)]];
+  $("ficha").innerHTML=`<h2>${S[eq]} ${x.a} × ${x.b} ${x.r}</h2><p>${fecha(x.d)} · ${x.l?"Local":"Visitante"} · <b style="font-size:1rem;color:${gano?"#4cc38a":"#ee6b66"}">${gano?"Victoria":"Derrota"}</b></p>`+filas.map(f=>`<div><span>${f[0]}</span><strong>${f[1]}</strong></div>`).join("")+'<button style="margin-top:16px;width:100%">Cerrar</button>';
+  fondo.style.display="flex";
+});
 </script></body></html>
