@@ -271,4 +271,37 @@ if(D)proximo();
 </script>
 <style>
 #linea{height:0}
-</style></body></html>
+</style>
+<style>
+#linea{touch-action:none;z-index:3;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#linea::before{content:"";position:absolute;left:0;right:0;top:-18px;height:36px}
+</style>
+<script>
+let arrastre=null;
+$("g").addEventListener("pointerdown",e=>{
+  if(!e.target.closest("#linea"))return;
+  e.preventDefault();
+  const barras=[...$("g").querySelectorAll(".c i")];
+  arrastre={barras,max:Math.max(L,...barras.map(b=>+b.textContent))};
+});
+window.addEventListener("pointermove",e=>{
+  if(!arrastre)return;
+  const r=$("g").getBoundingClientRect(),{barras,max}=arrastre;
+  const v=(r.bottom-e.clientY)/r.height*max;
+  L=Math.max(0.5,Math.min(Math.floor(v)+0.5,Math.floor(max)+0.5));
+  const l=$("linea");
+  l.style.bottom=Math.min(100,100*L/max)+"%";
+  l.dataset.l=$("lin").textContent=L;
+  barras.forEach(b=>{
+    const n=+b.textContent;
+    b.style.backgroundColor=(mas?n>L:n<L)?"#4cc38a":"#ee6b66";
+  });
+});
+function soltar(){
+  if(!arrastre)return;
+  arrastre=null;
+  pinta();
+}
+window.addEventListener("pointerup",soltar);
+window.addEventListener("pointercancel",soltar);
+</script></body></html>
